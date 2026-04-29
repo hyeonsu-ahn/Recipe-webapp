@@ -1,0 +1,131 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}{{ recipe.title }} — RecipeShare{% endblock %}
+
+{% block content %}
+<div class="detail-wrapper">
+
+  <!-- 상단: 이미지 + 기본 정보 -->
+  <div class="detail-header">
+    <div class="detail-image-wrap">
+      {% if recipe.image %}
+      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="detail-image">
+      {% else %}
+      <div class="detail-image-placeholder">🍽️</div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info">
+      <span class="badge badge-{{ recipe.category }}">{{ recipe.get_category_display }}</span>
+      <h1 class="detail-title">{{ recipe.title }}</h1>
+      <p class="detail-desc">{{ recipe.description }}</p>
+
+      <div class="detail-meta-grid">
+        <div class="meta-box">
+          <span class="meta-label">⏱ 조리 시간</span>
+          <span class="meta-value">{{ recipe.cooking_time }}분</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">👥 인분</span>
+          <span class="meta-value">{{ recipe.servings }}인분</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">📊 난이도</span>
+          <span class="meta-value">{{ recipe.get_difficulty_display }}</span>
+        </div>
+        <div class="meta-box">
+          <span class="meta-label">✍️ 작성자</span>
+          <span class="meta-value">{{ recipe.author_name }}</span>
+        </div>
+      </div>
+
+      <!-- 좋아요 버튼 -->
+      <form id="like-form" method="post" action="{% url 'recipe_like' recipe.pk %}">
+        {% csrf_token %}
+        <button type="button" id="like-btn" class="like-btn {% if user_liked %}liked{% endif %}">
+          <span class="like-icon">{% if user_liked %}❤️{% else %}🤍{% endif %}</span>
+          <span id="like-count">{{ recipe.likes_count }}</span>
+        </button>
+      </form>
+
+      <!-- 수정 / 삭제 -->
+      <div class="detail-actions">
+        <a href="{% url 'recipe_edit' recipe.pk %}" class="btn btn-secondary">✏️ 수정</a>
+        <form method="post" action="{% url 'recipe_delete' recipe.pk %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger"
+                  onclick="return confirm('정말 삭제하시겠습니까?')">🗑️ 삭제</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 재료 + 조리 단계 -->
+  <div class="detail-body">
+    <div class="section-card">
+      <h2 class="section-title">🧂 재료</h2>
+      <ul class="ingredients-list">
+        {% for item in ingredients_list %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="section-card">
+      <h2 class="section-title">👨‍🍳 조리 단계</h2>
+      <ol class="steps-list">
+        {% for step in steps_list %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <!-- 댓글 섹션 -->
+  <div class="comment-section">
+    <h2 class="section-title">💬 댓글 {{ comments|length }}개</h2>
+
+    {% for comment in comments %}
+    <div class="comment-item">
+      <div class="comment-header">
+        <span class="comment-author">{{ comment.author_name }}</span>
+        <span class="comment-date">{{ comment.created_at|date:"Y.m.d H:i" }}</span>
+        <form method="post" action="{% url 'comment_delete' comment.pk %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="btn-text-danger"
+                  onclick="return confirm('댓글을 삭제하시겠습니까?')">삭제</button>
+        </form>
+      </div>
+      <p class="comment-content">{{ comment.content }}</p>
+    </div>
+    {% empty %}
+    <p class="empty-comment">아직 댓글이 없어요. 첫 댓글을 남겨보세요!</p>
+    {% endfor %}
+
+    <!-- 댓글 작성 폼 -->
+    <div class="comment-form-wrap">
+      <h3>댓글 작성</h3>
+      <form method="post" action="{% url 'comment_add' recipe.pk %}">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ comment_form.author_name.label }}</label>
+            {{ comment_form.author_name }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>{{ comment_form.content.label }}</label>
+          {{ comment_form.content }}
+        </div>
+        <button type="submit" class="btn btn-primary">댓글 등록</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/like.js' %}"></script>
+{% endblock %}

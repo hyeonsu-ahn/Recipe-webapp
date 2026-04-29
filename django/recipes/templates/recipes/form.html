@@ -1,0 +1,79 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}레시피 {{ action }} — RecipeShare{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+  <h1 class="form-title">🍳 레시피 {{ action }}</h1>
+
+  <form method="post" enctype="multipart/form-data" class="recipe-form">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label>{{ form.title.label }}</label>
+      {{ form.title }}
+      {% if form.title.errors %}<p class="form-error">{{ form.title.errors }}</p>{% endif %}
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>{{ form.category.label }}</label>
+        {{ form.category }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.difficulty.label }}</label>
+        {{ form.difficulty }}
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label>{{ form.cooking_time.label }}</label>
+        {{ form.cooking_time }}
+      </div>
+      <div class="form-group">
+        <label>{{ form.servings.label }}</label>
+        {{ form.servings }}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>{{ form.description.label }}</label>
+      {{ form.description }}
+    </div>
+
+    <div class="form-group">
+      <label>{{ form.ingredients.label }}</label>
+      <p class="form-hint">재료를 한 줄에 하나씩 입력하세요</p>
+      {{ form.ingredients }}
+    </div>
+
+    <div class="form-group">
+      <label>{{ form.steps.label }}</label>
+      <p class="form-hint">조리 단계를 한 줄에 하나씩 입력하세요</p>
+      {{ form.steps }}
+    </div>
+
+    <div class="form-group">
+      <label>{{ form.image.label }}</label>
+      {% if recipe and recipe.image %}
+      <div class="current-image">
+        <img src="{{ recipe.image.url }}" alt="현재 이미지" style="max-width:200px; border-radius:8px;">
+        <p class="form-hint">새 사진을 선택하면 기존 사진이 교체됩니다</p>
+      </div>
+      {% endif %}
+      {{ form.image }}
+    </div>
+
+    <div class="form-group">
+      <label>{{ form.author_name.label }}</label>
+      {{ form.author_name }}
+    </div>
+
+    <div class="form-submit-row">
+      <a href="javascript:history.back()" class="btn btn-secondary">취소</a>
+      <button type="submit" class="btn btn-primary">{{ action }}하기</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

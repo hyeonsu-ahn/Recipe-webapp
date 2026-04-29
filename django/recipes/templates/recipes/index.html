@@ -1,0 +1,60 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}RecipeShare — 레시피 목록{% endblock %}
+
+{% block content %}
+<section class="filter-section">
+  <div class="category-tabs">
+    <a href="{% url 'index' %}{% if search_query %}?q={{ search_query }}{% endif %}"
+       class="tab-btn {% if not selected_category %}active{% endif %}">전체</a>
+    {% for code, label in categories %}
+    <a href="{% url 'index' %}?category={{ code }}{% if search_query %}&q={{ search_query }}{% endif %}"
+       class="tab-btn {% if selected_category == code %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if search_query %}
+<p class="search-result-info">
+  "<strong>{{ search_query }}</strong>" 검색 결과 — {{ recipes|length }}개
+</p>
+{% endif %}
+
+{% if recipes %}
+<div class="recipe-grid">
+  {% for recipe in recipes %}
+  <a href="{% url 'detail' recipe.pk %}" class="recipe-card">
+    <div class="card-image">
+      {% if recipe.image %}
+      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+      {% else %}
+      <div class="card-image-placeholder">🍽️</div>
+      {% endif %}
+      <span class="badge badge-{{ recipe.category }}">{{ recipe.get_category_display }}</span>
+    </div>
+    <div class="card-body">
+      <h3 class="card-title">{{ recipe.title }}</h3>
+      <p class="card-desc">{{ recipe.description|truncatechars:60 }}</p>
+      <div class="card-meta">
+        <span class="meta-item">⏱ {{ recipe.cooking_time }}분</span>
+        <span class="meta-item">👥 {{ recipe.servings }}인분</span>
+        <span class="meta-item difficulty-{{ recipe.difficulty }}">
+          {% if recipe.difficulty == 'easy' %}🟢{% elif recipe.difficulty == 'medium' %}🟡{% else %}🔴{% endif %}
+          {{ recipe.get_difficulty_display }}
+        </span>
+      </div>
+      <div class="card-footer">
+        <span class="card-author">✍️ {{ recipe.author_name }}</span>
+        <span class="card-likes">❤️ {{ recipe.likes_count }}</span>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>📭 아직 등록된 레시피가 없어요.</p>
+  <a href="{% url 'recipe_new' %}" class="btn btn-primary">첫 레시피 올리기</a>
+</div>
+{% endif %}
+{% endblock %}

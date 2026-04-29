@@ -1,0 +1,20 @@
+{% extends 'recipes/base.html' %}
+
+{% block title %}삭제 확인 — RecipeShare{% endblock %}
+
+{% block content %}
+<div class="confirm-wrapper">
+  <div class="confirm-box">
+    <h2>🗑️ 레시피 삭제</h2>
+    <p><strong>{{ recipe.title }}</strong> 레시피를 삭제하시겠습니까?</p>
+    <p class="confirm-warn">삭제된 레시피는 복구할 수 없습니다.</p>
+    <div class="confirm-actions">
+      <a href="{% url 'detail' recipe.pk %}" class="btn btn-secondary">취소</a>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">삭제하기</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
